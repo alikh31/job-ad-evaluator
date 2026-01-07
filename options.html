@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Job Ad Evaluator - Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Job Ad Evaluator Settings</h1>
+
+    <div class="section">
+      <h2>Resume Configuration</h2>
+      <div class="form-group">
+        <label for="resumePath">Resume URL or Path:</label>
+        <input type="text" id="resumePath" placeholder="https://example.com/resume.txt or paste content below">
+        <span class="help-text">Enter a URL to your resume or paste the content in the text area below</span>
+      </div>
+
+      <div class="form-group">
+        <label for="resumeContent">Resume Content:</label>
+        <textarea id="resumeContent" rows="10" placeholder="Paste your resume content here..."></textarea>
+        <span class="help-text">If you provide content here, it will be used instead of fetching from the URL</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>LLM API Configuration</h2>
+      <div class="form-group">
+        <label for="apiEndpoint">API Endpoint:</label>
+        <input type="text" id="apiEndpoint" placeholder="https://api.openai.com/v1/chat/completions">
+        <span class="help-text">OpenAI: https://api.openai.com/v1/chat/completions</span>
+      </div>
+
+      <div class="form-group">
+        <label for="apiModel">Model Name:</label>
+        <input type="text" id="apiModel" placeholder="gpt-4o-mini">
+        <span class="help-text">Examples: gpt-4o, gpt-4o-mini, gpt-3.5-turbo</span>
+      </div>
+
+      <div class="form-group">
+        <label for="apiToken">API Token:</label>
+        <input type="password" id="apiToken" placeholder="sk-...">
+        <span class="help-text">Your OpenAI API key or compatible API token</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Preferences</h2>
+      <div class="form-group checkbox-group">
+        <label>
+          <input type="checkbox" id="autoEvaluate">
+          <span>Auto-evaluate job pages</span>
+        </label>
+        <span class="help-text">Automatically run evaluation when job-related pages finish loading (URLs containing: job, jobs, career, careers, etc.)</span>
+      </div>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="actions">
+      <button id="saveBtn" class="btn-primary">Save Settings</button>
+      <button id="testBtn" class="btn-secondary">Test API Connection</button>
+    </div>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>
