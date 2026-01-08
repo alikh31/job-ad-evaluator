@@ -1,6 +1,10 @@
 document.addEventListener('DOMContentLoaded', async () => {
   const evaluateBtn = document.getElementById('evaluateBtn');
   const settingsBtn = document.getElementById('settingsBtn');
+  const toggleManualBtn = document.getElementById('toggleManualBtn');
+  const manualInputArea = document.getElementById('manualInputArea');
+  const manualJobDescription = document.getElementById('manualJobDescription');
+  const evaluateManualBtn = document.getElementById('evaluateManualBtn');
   const resultsDiv = document.getElementById('results');
   const scoreDiv = document.getElementById('score');
   const indicatorsDiv = document.getElementById('indicators');
@@ -33,6 +37,77 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   settingsBtn.addEventListener('click', () => {
     chrome.runtime.openOptionsPage();
+  });
+
+  // Toggle manual input area
+  toggleManualBtn.addEventListener('click', () => {
+    manualInputArea.classList.toggle('hidden');
+    if (!manualInputArea.classList.contains('hidden')) {
+      toggleManualBtn.textContent = 'Hide Manual Input';
+      manualJobDescription.focus();
+    } else {
+      toggleManualBtn.textContent = 'Paste Job Description';
+    }
+  });
+
+  // Evaluate manual job description
+  evaluateManualBtn.addEventListener('click', async () => {
+    const jobDescText = manualJobDescription.value.trim();
+
+    if (!jobDescText || jobDescText.length < 50) {
+      alert('Please paste a valid job description (at least 50 characters)');
+      return;
+    }
+
+    try {
+      // Clear any existing cache for this URL
+      await chrome.runtime.sendMessage({
+        action: 'clearCache',
+        url: currentTab.url
+      });
+
+      // Update UI
+      evaluateManualBtn.disabled = true;
+      evaluateManualBtn.textContent = 'Evaluating...';
+      evaluateManualBtn.classList.add('evaluating');
+      resultsDiv.classList.add('hidden');
+
+      // Start polling for results
+      startPolling();
+
+      // Send message to background script to perform evaluation
+      chrome.runtime.sendMessage({
+        action: 'evaluate',
+        jobDescription: jobDescText,
+        tabId: currentTab.id,
+        url: currentTab.url
+      }).then(response => {
+        if (response.error) {
+          throw new Error(response.error);
+        }
+
+        if (response.status === 'in_progress') {
+          // Already being handled by polling
+          return;
+        }
+
+        // Display results immediately if available
+        displayResults(response);
+      }).catch(error => {
+        stopPolling();
+        evaluateManualBtn.disabled = false;
+        evaluateManualBtn.textContent = 'Evaluate Pasted Text';
+        evaluateManualBtn.classList.remove('evaluating');
+        alert(`Error: ${error.message}`);
+      });
+
+    } catch (error) {
+      stopPolling();
+      evaluateManualBtn.disabled = false;
+      evaluateManualBtn.textContent = 'Evaluate Pasted Text';
+      evaluateManualBtn.classList.remove('evaluating');
+      alert(`Error: ${error.message}`);
+    }
   });
 
   async function checkEvaluationStatus() {
@@ -80,6 +155,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     evaluateBtn.disabled = false;
     evaluateBtn.textContent = 'Re-evaluate Job Posting';
     evaluateBtn.classList.remove('evaluating');
+
+    // Reset manual button state
+    evaluateManualBtn.disabled = false;
+    evaluateManualBtn.textContent = 'Evaluate Pasted Text';
+    evaluateManualBtn.classList.remove('evaluating');
+
     stopPolling();
   }
 
